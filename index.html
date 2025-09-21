@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Encrypted Message</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: black;
+      color: #00ffcc;
+      font-family: monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    pre {
+      white-space: pre;
+      font-size: 12px;
+      line-height: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <pre id="screen"></pre>
+
+  <script>
+    const screen = document.getElementById("screen");
+
+    // Exact ASCII bouquet like in your photo
+    const flowerArt = `                                                                                                                                                                                                           
+                             Te iubesc...                                     
+                             A AAAAA ZZXX ARAAA A Z                           
+                              A  J  AAA  AN AOTOEA                              
+                             AA  H  Q TBA Y Q   L  A                            
+                              AAYAQXAWAAAZF ALXJAZAA                            
+                               AAAXAAM    AAAKAHTBAA                              
+                             AA   AAG      AA AAPZ DSAAH                          
+                         CAAAIAY W   A    AA  RHAAA                        
+                         AAAA Y AAI AAAAAAAAAANAAAXAZ  T                        
+                            AAAADAAAASIRA APAPU AAAAABZ                         
+                                AA  P  AAA  VN VA                               
+                           ZZZ A BPJAA  A AKL   AX                              
+                                AK      A   AAAAAA                              
+                                        A                                       
+                                        A                                       
+                                        A   FV                                  
+                                        A                                       
+                                        J                                       
+                      AAIAAAAA          A   A V     F                           
+                  ZQATJAU     ZAAAA     A   A       A                           
+               LA       A  AAV AA AAA   B     K                                 
+                              G  L APAA A  AA EHO                               
+                            Z    A   AA AAE                                     
+                                   VA   A AJAME                                 
+                                        A A   A AIAJA A                         
+                                        A  AA A K AXD R AU                      
+                                        A AAF A     E ATAA GAFTAP               
+                                        A A                                     
+                                        A A  A                                  
+                               AUHA A   Q      Z                                
+                         A EQW A A  A   A                                       
+                      DMEEFX Y        AAA                                       
+                                        A                                       
+                                        A                                       
+                                        A                                       
+                                        A                                       
+                                        L                                       
+                                        A                                       
+                                        A                                       
+                                        D                                       
+                                        A     
+                                        S                                  
+                                                                                                                          .#####:     ###.##  ##    ##   :###.##    ###.##
+    `;
+
+    // Characters pool
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*(){}[]<>?|/~`";
+
+    // Screen size
+    const rows = 40;
+    const cols = 70;
+
+    // Store random text as it fills
+    let scrambled = Array(rows).fill("").map(() => "");
+
+    function randomChar() {
+      return chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    // Step 1: Fill screen gradually
+    let r = 0, c = 0;
+    function fillRandomStep() {
+      scrambled[r] += randomChar();
+
+      if (c < cols - 1) {
+        c++;
+      } else {
+        c = 0;
+        r++;
+      }
+
+      screen.textContent = scrambled.join("\n");
+
+      if (r < rows) {
+        setTimeout(fillRandomStep, 10); // typing speed
+      } else {
+        // Once filled, wait for tap/enter to transform
+        document.addEventListener("keydown", transformToFlower, { once: true });
+        document.addEventListener("click", transformToFlower, { once: true });
+      }
+    }
+
+    fillRandomStep();
+
+    // Step 2: Transform into flower
+    function transformToFlower() {
+      const targetLines = flowerArt.trim().split("\n");
+      const maxLines = Math.max(scrambled.length, targetLines.length);
+
+      let steps = 50; // smoothness
+      let currentStep = 0;
+
+      const interval = setInterval(() => {
+        let output = [];
+        for (let row = 0; row < maxLines; row++) {
+          let targetLine = targetLines[row] || "";
+          let scrambleLine = scrambled[row] || "".padEnd(cols, " ");
+          let newLine = "";
+          for (let col = 0; col < cols; col++) {
+            if (currentStep >= steps) {
+              newLine += targetLine[col] || " ";
+            } else {
+              if (Math.random() < currentStep / steps) {
+                newLine += targetLine[col] || " ";
+              } else {
+                newLine += randomChar();
+              }
+            }
+          }
+          output.push(newLine);
+        }
+        screen.textContent = output.join("\n");
+
+        if (currentStep >= steps) {
+          clearInterval(interval);
+        }
+        currentStep++;
+      }, 80);
+    }
+  </script>
+</body>
+</html>
